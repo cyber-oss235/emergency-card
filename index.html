@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Data-Axe Emergency Card</title>
+
+    <!-- PWA Primary Meta Tags -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Data-Axe Card">
+
+    <!-- Fast Font Loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4338ca;
+            --accent: #f43f5e;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.88);
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+            --verified-blue: #38bdf8;
+            --rescue-red: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 15%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 90% 85%, rgba(244, 63, 94, 0.16) 0%, transparent 45%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 15px 15px 60px;
+            overflow-x: hidden;
+        }
+
+        /* Urdu Typography Mode */
+        html[lang="ur"] body,
+        html[lang="ur"] button,
+        html[lang="ur"] input,
+        html[lang="ur"] h1,
+        html[lang="ur"] h2,
+        html[lang="ur"] h3,
+        html[lang="ur"] h4,
+        html[lang="ur"] h5,
+        html[lang="ur"] p,
+        html[lang="ur"] span,
+        html[lang="ur"] label,
+        html[lang="ur"] li {
+            font-family: 'Noto Nastaliq Urdu', 'Poppins', serif;
+        }
+        html[lang="ur"] .data-row .info span,
+        html[lang="ur"] .company-header span,
+        html[lang="ur"] .speed-dial-title,
+        html[lang="ur"] .seal-title,
+        html[lang="ur"] .powered-by span {
+            letter-spacing: 0 !important;
+            text-transform: none !important;
+            line-height: 1.9;
+        }
+        html[lang="ur"] .data-row .info strong {
+            text-align: right;
+        }
+        html[lang="ur"] .data-row {
+            border-left: none;
+            border-right: 3px solid var(--primary);
+        }
+
+        /* Top Header Language Switcher */
+        .top-header-bar {
+            width: 100%;
+            max-width: 390px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            direction: ltr;
+            gap: 8px;
+        }
+
+        .top-brand {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .top-brand i { color: var(--verified-blue); }
+
+        .lang-toggle-group {
+            display: flex;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 3px;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            font-family: 'Poppins', sans-serif !important;
+        }
+        .lang-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.45);
+        }
+
+        /* Verification Status Banner */
+        .verifying-banner {
+            display: none;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 12px;
+            width: 100%;
+            max-width: 390px;
+        }
+
+        /* ID Card Container */
+        .id-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            position: relative;
+        }
+
+        /* Company Title Banner */
+        .company-header {
+            background: rgba(15, 23, 42, 0.72);
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .company-header span {
+            font-size: 10px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .company-header h2 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .card-top {
+            padding: 13px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            gap: 10px;
+        }
+
+        .school-info h1 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .serial-chip {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #451a03;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 900;
+            font-family: 'Courier New', monospace !important;
+            direction: ltr;
+            white-space: nowrap;
+        }
+
+        .card-content {
+            padding: 20px 18px;
+        }
+
+        /* Profile Section */
+        .profile-area {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .avatar-container {
+            width: 86px;
+            height: 106px;
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            padding: 2px;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.35);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 9px;
+            display: none;
+        }
+
+        .avatar-placeholder {
+            font-size: 36px;
+            color: var(--primary);
+        }
+
+        .student-details { flex: 1; min-width: 0; }
+
+        .name-wrapper {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .student-details h2 {
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        /* Verification Badge */
+        .verify-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .verify-badge.off {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #94a3b8;
+        }
+
+        .verify-badge.on {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            color: var(--verified-blue);
+        }
+
+        .blood-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.5);
+            color: #fda4af;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif !important;
+            direction: ltr;
+        }
+
+        .blood-badge i { font-size: 10px; color: var(--accent); }
+
+        /* Data Grid */
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .data-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 11px 12px;
+            border-radius: 12px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .data-row i {
+            font-size: 16px;
+            width: 24px;
+            text-align: center;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .data-row .info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .data-row .info span {
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .data-row .info strong {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 600;
+            direction: ltr;
+            text-align: left;
+            word-break: break-word;
+            font-family: 'Poppins', sans-serif !important;
+        }
+
+        .relation-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #38bdf8;
+            margin-left: 6px;
+        }
+        html[lang="ur"] .relation-tag {
+            margin-left: 0;
+            margin-right: 6px;
+            font-family: 'Noto Nastaliq Urdu', 'Poppins', serif !important;
+        }
+
+        /* 3D Verification Seal Box */
+        .seal-3d-card-box {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 18px;
+            padding: 14px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .seal-shield-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 6px;
+            background: linear-gradient(135deg, #0284c7, #4338ca);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            color: #fff;
+        }
+
+        .seal-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        /* Action Buttons */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .act-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 5px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.12s;
+        }
+
+        .act-btn:active { transform: scale(0.96); }
+        .act-btn i { font-size: 18px; margin-bottom: 4px; }
+        .act-btn span { font-size: 11px; font-weight: 600; }
+
+        .act-btn.call { border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+        .act-btn.call i { color: var(--accent); }
+        
+        .act-btn.wa { border-color: rgba(37, 211, 102, 0.5); color: #86efac; }
+        .act-btn.wa i { color: #25D366; }
+        
+        .act-btn.loc { border-color: rgba(99, 102, 241, 0.5); color: #a5b4fc; }
+        .act-btn.loc i { color: var(--primary); }
+
+        /* Speed Dial Emergency Hotlines Box */
+        .speed-dial-box {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .speed-dial-title {
+            font-size: 11px;
+            color: #fca5a5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .speed-dial-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .sd-btn {
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            border-radius: 12px;
+            padding: 9px 4px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .sd-btn i { font-size: 14px; color: #f43f5e; }
+        .sd-btn .sd-num { font-size: 13px; font-weight: 800; color: #fff; font-family: 'Poppins', sans-serif !important; direction: ltr; }
+        .sd-btn .sd-label { font-size: 10px; color: #cbd5e1; font-weight: 500; }
+
+        /* Powered By & Bottom Action Buttons */
+        .powered-by {
+            text-align: center;
+            margin-top: 12px;
+            padding-top: 14px;
+            border-top: 1px solid var(--glass-border);
+        }
+        .powered-by span { font-size: 10px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; }
+        .powered-by strong {
+            font-size: 13px;
+            color: #a5b4fc;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif !important;
+        }
+
+        .bottom-buttons-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .admin-btn { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.5); color: #a5b4fc; }
+        .benefits-btn { background: rgba(20, 184, 166, 0.2); border-color: rgba(20, 184, 166, 0.5); color: #99f6e4; }
+        .privacy-btn { background: rgba(244, 63, 94, 0.2); border-color: rgba(244, 63, 94, 0.5); color: #fda4af; }
+
+        /* Modal System */
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.84);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-bg.active { display: flex; }
+
+        .modal-box {
+            background: #1e293b;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+
+        .modal-head {
+            background: var(--primary-dark);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-head h2 { font-size: 14px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 7px; }
+        .modal-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+
+        .modal-body {
+            padding: 16px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .form-float { margin-bottom: 12px; }
+        .form-float label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+        .form-float input {
+            width: 100%;
+            padding: 10px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            color: white;
+            font-size: 13px;
+            direction: ltr;
+            text-align: left;
+            font-family: 'Poppins', sans-serif !important;
+        }
+        .form-float input:focus { outline: none; border-color: var(--primary); }
+
+        .form-row-2col {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 8px;
+        }
+
+        /* Language-aware text fields in Edit Modal */
+        .form-float input.lang-text-input {
+            font-family: 'Poppins', sans-serif;
+            direction: ltr;
+            text-align: left;
+        }
+        html[lang="ur"] .form-float input.lang-text-input {
+            font-family: 'Noto Nastaliq Urdu', 'Poppins', serif !important;
+            direction: rtl;
+            text-align: right;
+            line-height: 1.9;
+        }
+
+        /* Pinned / Locked Serial & Issue Date Inputs */
+        .serial-pinned-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .serial-pinned-wrap input[readonly] {
+            background: rgba(15, 23, 42, 0.55);
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.45);
+            font-family: 'Courier New', monospace !important;
+            font-weight: 700;
+            padding-right: 36px;
+            cursor: not-allowed;
+        }
+        .serial-pin-icon {
+            position: absolute;
+            right: 12px;
+            color: #fbbf24;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        .upload-area { display: flex; align-items: center; gap: 15px; margin-bottom: 14px; }
+        .upload-preview {
+            width: 60px; height: 70px; border-radius: 10px; background: #0f172a; border: 1px dashed #334155; display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+        .upload-preview img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .upload-btn { padding: 8px 12px; background: var(--primary); border: none; color: white; border-radius: 8px; cursor: pointer; font-size: 12px; }
+
+        .save-btn {
+            width: 100%; padding: 12px; background: linear-gradient(to right, var(--accent), #be123c); border: none; color: white; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px;
+        }
+
+        /* Cropper Styles */
+        .cropper-container { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .crop-viewport {
+            width: 210px; height: 260px; border: 3px dashed var(--verified-blue); border-radius: 15px; overflow: hidden; background: #000; position: relative; cursor: grab;
+        }
+        .crop-viewport img { position: absolute; transform-origin: center; user-select: none; pointer-events: none; }
+        .crop-controls { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        .crop-slider-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--text-dim); }
+        .crop-slider-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+        .crop-action-btns { display: flex; gap: 10px; }
+        .crop-btn { flex: 1; padding: 10px; border-radius: 10px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; }
+        .crop-btn.cancel { background: #334155; color: #fff; }
+        .crop-btn.apply { background: #22c55e; color: #fff; }
+
+        /* Password Modal */
+        .pass-form { text-align: center; }
+        .pass-form input { 
+            width: 100%; padding: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; color: white; text-align: center; font-size: 20px; letter-spacing: 8px; margin: 12px 0; direction: ltr !important; unicode-bidi: bidi-override; font-family: 'Poppins', sans-serif !important;
+        }
+        .pass-form button { background: var(--primary); color: white; padding: 11px 20px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; width: 100%; }
+        .pass-error { color: var(--accent); font-size: 12px; margin-top: 8px; display: none; }
+        .cooldown-banner {
+            display: none;
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fca5a5;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            background: rgba(20, 184, 166, 0.1);
+            border: 1px solid rgba(20, 184, 166, 0.3);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+        .info-box h3 { color: #2dd4bf; font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; font-weight: 700; }
+        .qr-purpose-list { list-style: none; padding: 0; margin: 0; }
+        .qr-purpose-list li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 9px; font-size: 11.5px; color: #e2e8f0; line-height: 1.65; }
+        .qr-purpose-list li i { color: #22c55e; font-size: 13px; margin-top: 4px; flex-shrink: 0; }
+        .qr-purpose-list li span strong { color: #38bdf8; }
+
+        .policy-block { font-size: 12px; line-height: 1.8; color: #cbd5e1; margin-bottom: 14px; }
+        .policy-block h4 { color: #f43f5e; margin-bottom: 6px; font-size: 13px; }
+        .contact-info-block { background: rgba(15, 23, 42, 0.65); border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px; }
+        .contact-info-block h5 { color: #2dd4bf; font-size: 12px; margin-bottom: 6px; }
+        .contact-info-block p { font-size: 12px; color: #f8fafc; margin-bottom: 5px; direction: ltr; text-align: left; display: flex; align-items: center; gap: 8px; font-family: 'Poppins', sans-serif !important; }
+        .contact-info-block p i { color: var(--primary); width: 16px; }
+        .contact-info-block p a { color: #a5b4fc; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header Language Switcher -->
+    <div class="top-header-bar">
+        <div class="top-brand">
+            <i class="fas fa-shield-halved"></i>
+            <span data-i18n="topBrand">Data-Axe Card</span>
+        </div>
+        <div class="lang-toggle-group">
+            <button type="button" class="lang-btn active" id="langEnBtn" onclick="setLanguage('en')">English</button>
+            <button type="button" class="lang-btn" id="langUrBtn" onclick="setLanguage('ur')">اردو</button>
+        </div>
+    </div>
+
+    <!-- Verifying Loader Banner -->
+    <div class="verifying-banner" id="verifyingBanner">
+        <i class="fas fa-spinner fa-spin" style="margin: 0 6px;"></i>
+        <span data-i18n="verifyingMsg">Please wait, verifying...</span>
+    </div>
+
+    <!-- Main Card App -->
+    <div class="id-card">
+
+        <!-- Company / Title Header Box -->
+        <div class="company-header" id="companyBox">
+            <span data-i18n="memberLabel">EMPLOYEE / MEMBER</span>
+            <h2 data-field="companyName">Company Name</h2>
+        </div>
+
+        <div class="card-top">
+            <div class="school-info">
+                <h1 data-i18n="emergencyProfile">Emergency Profile</h1>
+            </div>
+            <div class="serial-chip" data-field="serialNo">DAX-0000-0000-BS</div>
+        </div>
+
+        <div class="card-content">
+            <!-- Profile Area -->
+            <div class="profile-area">
+                <div class="avatar-container">
+                    <i class="fas fa-user avatar-placeholder" id="avatarIcon"></i>
+                    <img id="avatarImg" src="" alt="Profile">
+                </div>
+                <div class="student-details">
+                    <div class="name-wrapper">
+                        <h2 data-field="studentName">Full Name</h2>
+                        <div class="verify-badge off" id="verifyBadge">
+                            <i class="fas fa-circle-check"></i>
+                            <span id="badgeText">Unverified</span>
+                        </div>
+                    </div>
+                    <div class="blood-badge">
+                        <i class="fas fa-droplet"></i>
+                        <span data-field="bloodGroup">O+</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Grid -->
+            <div class="data-grid">
+                <div class="data-row">
+                    <i class="fas fa-phone-volume"></i>
+                    <div class="info">
+                        <span data-i18n="labelEmergencyDialer">Emergency Dialer</span>
+                        <strong>
+                            <span data-field="emergencyDialer">0000-0000000</span>
+                            <span class="relation-tag" data-field="emergencyDialerRelation"></span>
+                        </strong>
+                    </div>
+                </div>
+                <div class="data-row">
+                    <i class="fab fa-whatsapp"></i>
+                    <div class="info">
+                        <span data-i18n="labelEmergencyWhatsapp">Emergency WhatsApp</span>
+                        <strong>
+                            <span data-field="whatsappNo">0000-0000000</span>
+                            <span class="relation-tag" data-field="whatsappRelation"></span>
+                        </strong>
+                    </div>
+                </div>
+                <div class="data-row">
+                    <i class="fas fa-location-dot"></i>
+                    <div class="info">
+                        <span data-i18n="labelAddress">Home / Office Address</span>
+                        <strong data-field="schoolAddress">Enter Address</strong>
+                    </div>
+                </div>
+                <div class="data-row">
+                    <i class="fas fa-calendar-check"></i>
+                    <div class="info">
+                        <span data-i18n="labelIssueDate">Card Issue Date</span>
+                        <strong data-field="issueDate">--/--/----</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Verification Seal Box -->
+            <div class="seal-3d-card-box">
+                <div class="seal-shield-icon">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <div class="seal-title" data-i18n="officialVerified">DATA-AXE OFFICIAL VERIFIED</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-grid">
+                <button class="act-btn call" onclick="makeCall()">
+                    <i class="fas fa-phone-alt"></i>
+                    <span data-i18n="btnCall">Call</span>
+                </button>
+                <button class="act-btn wa" onclick="sendWhatsApp()">
+                    <i class="fab fa-whatsapp"></i>
+                    <span data-i18n="btnWhatsapp">WhatsApp</span>
+                </button>
+                <button class="act-btn loc" onclick="sendLocation()">
+                    <i class="fas fa-location-dot"></i>
+                    <span data-i18n="btnLocation">Location</span>
+                </button>
+            </div>
+
+            <!-- Emergency Services Speed Dial Section -->
+            <div class="speed-dial-box">
+                <div class="speed-dial-title">
+                    <i class="fas fa-truck-medical"></i>
+                    <span data-i18n="speedDialTitle">Emergency Helpline Speed Dial</span>
+                </div>
+                <div class="speed-dial-grid">
+                    <a href="tel:1122" class="sd-btn">
+                        <i class="fas fa-ambulance"></i>
+                        <span class="sd-num">1122</span>
+                        <span class="sd-label" data-i18n="labelRescue">Rescue</span>
+                    </a>
+                    <a href="tel:15" class="sd-btn">
+                        <i class="fas fa-shield-halved"></i>
+                        <span class="sd-num">15</span>
+                        <span class="sd-label" data-i18n="labelPolice">Police</span>
+                    </a>
+                    <a href="tel:130" class="sd-btn">
+                        <i class="fas fa-road"></i>
+                        <span class="sd-num">130</span>
+                        <span class="sd-label" data-i18n="labelMotorway">Motorway</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Powered By & Bottom Buttons -->
+            <div class="powered-by">
+                <span data-i18n="poweredBy">Powered By</span><br>
+                <strong><i class="fas fa-database" style="margin: 0 3px;"></i> Data-Axe</strong><br>
+                
+                <div class="bottom-buttons-wrapper">
+                    <button class="btn-inline admin-btn" onclick="handleAdmin()">
+                        <i class="fas fa-pen-to-square"></i>
+                        <span data-i18n="btnEditCard">Edit Card</span>
+                    </button>
+
+                    <button class="btn-inline privacy-btn" onclick="openPrivacyModal()">
+                        <i class="fas fa-shield-alt"></i>
+                        <span data-i18n="btnPrivacy">Privacy Policy</span>
+                    </button>
+
+                    <button class="btn-inline benefits-btn" onclick="openBenefitsModal()">
+                        <i class="fas fa-shield-heart"></i>
+                        <span data-i18n="btnBenefits">Card Benefits</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal-bg" id="loginModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2><i class="fas fa-shield-halved"></i> <span data-i18n="loginModalTitle">Card PIN Access</span></h2>
+                <button class="modal-close" onclick="closeModals()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body pass-form">
+                <p style="font-size: 12px; color: #94a3b8;" id="loginSubtitle"></p>
+                <div class="cooldown-banner" id="cooldownBanner"></div>
+                <input type="password" id="adminPass" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••">
+                <button id="loginSubmitBtn" onclick="verifyAdmin()" data-i18n="btnLogin">Login</button>
+                <div class="pass-error" id="loginError" data-i18n="loginErrorText">Wrong PIN!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Edit Modal -->
+    <div class="modal-bg" id="editModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2><i class="fas fa-user-pen"></i> <span data-i18n="editModalTitle">Update Record</span></h2>
+                <button class="modal-close" onclick="closeModals()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                
+                <div class="upload-area">
+                    <div class="upload-preview" id="imgPreviewBox">
+                        <img id="imgPreview" src="" alt="Preview">
+                        <i class="fas fa-image" id="previewPlaceholder" style="color: #475569; font-size: 20px;"></i>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" style="display:none;">
+                    <button class="upload-btn" onclick="document.getElementById('photoInput').click()">
+                        <i class="fas fa-camera"></i> <span data-i18n="btnChangePhoto">Change Photo</span>
+                    </button>
+                </div>
+
+                <div class="form-float">
+                    <label data-i18n="lblCompany">Company / School / College Name</label>
+                    <input type="text" id="inputCompanyName" class="lang-text-input" data-i18n-placeholder="phCompany">
+                </div>
+                <div class="form-float">
+                    <label data-i18n="lblSerial">Pinned Serial Number (Locked)</label>
+                    <div class="serial-pinned-wrap">
+                        <input type="text" id="inputSerialNo" readonly tabindex="-1" aria-readonly="true" placeholder="DAX-XXXX-XXXX-BS">
+                        <i class="fas fa-thumbtack serial-pin-icon" title="Pinned"></i>
+                    </div>
+                </div>
+                <div class="form-float">
+                    <label data-i18n="lblIssueDate">Pinned Issue Date (Locked)</label>
+                    <div class="serial-pinned-wrap">
+                        <input type="text" id="inputIssueDate" readonly tabindex="-1" aria-readonly="true" placeholder="DD-MM-YYYY">
+                        <i class="fas fa-thumbtack serial-pin-icon" title="Pinned"></i>
+                    </div>
+                </div>
+                <div class="form-float">
+                    <label data-i18n="lblPin">Card PIN (4 Digits - Unique Per Card)</label>
+                    <input type="password" id="inputCardPin" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 4829">
+                </div>
+                <div class="form-float">
+                    <label data-i18n="lblFullName">Full Name</label>
+                    <input type="text" id="inputStudentName" class="lang-text-input" data-i18n-placeholder="phFullName">
+                </div>
+                <div class="form-float">
+                    <label data-i18n="lblBlood">Blood Group</label>
+                    <input type="text" id="inputBloodGroup" placeholder="A+, B+, O+...">
+                </div>
+
+                <div class="form-row-2col">
+                    <div class="form-float">
+                        <label data-i18n="lblEmergencyDialer">Emergency Dialer</label>
+                        <input type="tel" id="inputEmergencyDialer" placeholder="0300-0000000">
+                    </div>
+                    <div class="form-float">
+                        <label data-i18n="lblRelation">Family Relation</label>
+                        <input type="text" id="inputEmergencyDialerRelation" class="lang-text-input" data-i18n-placeholder="phRelation">
+                    </div>
+                </div>
+
+                <div class="form-row-2col">
+                    <div class="form-float">
+                        <label data-i18n="lblWhatsapp">Emergency WhatsApp</label>
+                        <input type="tel" id="inputWhatsappNo" placeholder="0300-0000000">
+                    </div>
+                    <div class="form-float">
+                        <label data-i18n="lblRelation">Family Relation</label>
+                        <input type="text" id="inputWhatsappRelation" class="lang-text-input" data-i18n-placeholder="phRelation">
+                    </div>
+                </div>
+
+                <div class="form-float">
+                    <label data-i18n="lblAddress">Home / Office Address</label>
+                    <input type="text" id="inputSchoolAddress" class="lang-text-input" data-i18n-placeholder="phAddress">
+                </div>
+
+                <button class="save-btn" onclick="saveData()">
+                    <i class="fas fa-floppy-disk"></i> <span data-i18n="btnSaveChanges">Save Changes</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Crop Modal -->
+    <div class="modal-bg" id="cropModal">
+        <div class="modal-box" style="max-width: 340px;">
+            <div class="modal-head">
+                <h2><i class="fas fa-crop"></i> <span data-i18n="cropModalTitle">Adjust & Crop Face</span></h2>
+                <button class="modal-close" onclick="closeCropModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body cropper-container">
+                <p style="font-size: 11px; color: var(--text-dim); text-align: center;" data-i18n="cropHint">Drag or zoom the photo to fit the face inside the frame</p>
+                
+                <div class="crop-viewport" id="cropViewport">
+                    <img id="cropImage" src="" alt="Crop Source">
+                </div>
+
+                <div class="crop-controls">
+                    <div class="crop-slider-row">
+                        <span data-i18n="lblZoom">Zoom:</span>
+                        <input type="range" id="zoomRange" min="1" max="3" step="0.05" value="1">
+                    </div>
+                    <div class="crop-action-btns">
+                        <button class="crop-btn cancel" onclick="closeCropModal()" data-i18n="btnCancel">Cancel</button>
+                        <button class="crop-btn apply" onclick="applyCrop()">
+                            <i class="fas fa-check"></i> <span data-i18n="btnCropApply">Crop & Save</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Benefits & QR Purpose Modal -->
+    <div class="modal-bg" id="benefitsModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2><i class="fas fa-shield-heart"></i> <span data-i18n="benefitsModalTitle">Card Benefits & Uses</span></h2>
+                <button class="modal-close" onclick="closeModals()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="info-box">
+                    <h3><i class="fas fa-qrcode"></i> <span data-i18n="benefitsListTitle">Emergency QR - 10 Major Uses</span></h3>
+                    <ul class="qr-purpose-list" id="benefitsListContainer"></ul>
+                </div>
+
+                <div class="info-box" style="margin-bottom:0;">
+                    <h3 data-i18n="benefitsSummaryTitle">Purposes & Key Benefits</h3>
+                    <p id="benefitsSummaryText" style="font-size: 12px; color: #f8fafc; line-height: 1.8;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div class="modal-bg" id="privacyModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2><i class="fas fa-user-shield"></i> <span data-i18n="privacyModalTitle">Privacy Policy & Security</span></h2>
+                <button class="modal-close" onclick="closeModals()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="policy-block">
+                    <h4 data-i18n="privacyHeading">Data Protection Pledge</h4>
+                    <p id="privacyBodyText"></p>
+                </div>
+
+                <div class="contact-info-block">
+                    <h5 data-i18n="contactHeading">For More Info:</h5>
+                    <p><i class="fas fa-globe"></i> <a href="http://www.dataaxe.info" target="_blank">www.dataaxe.info</a></p>
+                    <p><i class="fas fa-envelope"></i> <a href="mailto:dataaxeinfo@gmail.com">dataaxeinfo@gmail.com</a></p>
+                    <p><i class="fas fa-phone"></i> <a href="tel:+923036360008">+92 303 6360008</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_CARD_PIN = "1234";
+        const MAX_PIN_ATTEMPTS = 3;
+        const COOLDOWN_SECONDS = 60;
+        const SUPABASE_CONFIG = {
+            enabled: true,
+            url: "https://lfqlnwcwmtsfjwqbmghl.supabase.co",
+            anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmcWxud2N3bXRzZmp3cWJtZ2hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMjAxNDUsImV4cCI6MjExMzg5NjE0NX0.GZyEVZkZ-K-iZ7uUguSjpETMp1_wfs0EYesNRVlh9J0",
+            table: "emergency_cards",
+            bucket: "card-photos"
+        };
+
+        function isJwtKey(key) {
+            return typeof key === "string" && key.startsWith("eyJ");
+        }
+
+        function supabaseHeaders(extra = {}) {
+            const headers = Object.assign({
+                "apikey": SUPABASE_CONFIG.anonKey,
+                "Content-Type": "application/json"
+            }, extra);
+            if (isJwtKey(SUPABASE_CONFIG.anonKey)) {
+                headers["Authorization"] = `Bearer ${SUPABASE_CONFIG.anonKey}`;
+            }
+            return headers;
+        }
+
+        function dataUrlToBlob(dataUrl) {
+            const parts = dataUrl.split(",");
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+            const binary = atob(parts[1]);
+            const len = binary.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+            return new Blob([bytes], { type: mime });
+        }
+
+        async function uploadCardPhotoToSupabase(serial, photoValue) {
+            if (!photoValue) return "";
+            if (!photoValue.startsWith("data:image/")) return photoValue;
+
+            const blob = dataUrlToBlob(photoValue);
+            const filePath = `${serial}.jpg`;
+            const uploadUrl = `${SUPABASE_CONFIG.url}/storage/v1/object/${SUPABASE_CONFIG.bucket}/${encodeURIComponent(filePath)}`;
+            const headers = {
+                "apikey": SUPABASE_CONFIG.anonKey,
+                "Content-Type": blob.type || "image/jpeg",
+                "x-upsert": "true"
+            };
+            if (isJwtKey(SUPABASE_CONFIG.anonKey)) {
+                headers["Authorization"] = `Bearer ${SUPABASE_CONFIG.anonKey}`;
+            }
+
+            const res = await fetch(uploadUrl, {
+                method: "POST",
+                headers,
+                body: blob
+            });
+
+            if (!res.ok) return photoValue;
+            return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${SUPABASE_CONFIG.bucket}/${encodeURIComponent(filePath)}?t=${Date.now()}`;
+        }
+
+        function mapCardToSupabaseRow(data, photoUrl) {
+            return {
+                serial_no: data.serialNo,
+                issue_date: data.issueDate,
+                company_name: data.companyName || "",
+                student_name: data.studentName || "",
+                blood_group: data.bloodGroup || "O+",
+                emergency_dialer: data.emergencyDialer || "",
+                emergency_dialer_relation: data.emergencyDialerRelation || "",
+                whatsapp_no: data.whatsappNo || "",
+                whatsapp_relation: data.whatsappRelation || "",
+                school_address: data.schoolAddress || "",
+                photo_url: photoUrl || "",
+                is_verified: Boolean(data.isVerified),
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapSupabaseRowToCard(row, fallbackData = {}) {
+            return Object.assign({}, fallbackData, {
+                serialNo: row.serial_no || fallbackData.serialNo,
+                issueDate: row.issue_date || fallbackData.issueDate,
+                companyName: row.company_name ?? fallbackData.companyName ?? "",
+                studentName: row.student_name ?? fallbackData.studentName ?? "",
+                bloodGroup: row.blood_group ?? fallbackData.bloodGroup ?? "O+",
+                emergencyDialer: row.emergency_dialer ?? fallbackData.emergencyDialer ?? "",
+                emergencyDialerRelation: row.emergency_dialer_relation ?? fallbackData.emergencyDialerRelation ?? "",
+                whatsappNo: row.whatsapp_no ?? fallbackData.whatsappNo ?? "",
+                whatsappRelation: row.whatsapp_relation ?? fallbackData.whatsappRelation ?? "",
+                schoolAddress: row.school_address ?? fallbackData.schoolAddress ?? "",
+                photo: row.photo_url || fallbackData.photo || "",
+                isVerified: Boolean(row.is_verified)
+            });
+        }
+
+        // --- Full English / Urdu Dictionary ---
+        const I18N = {
+            en: {
+                topBrand: "Data-Axe Card",
+                verifyingMsg: "Please wait, verifying...",
+                memberLabel: "EMPLOYEE / MEMBER",
+                emergencyProfile: "Emergency Profile",
+                defaultCompany: "Company Name",
+                defaultName: "Full Name",
+                defaultAddress: "Enter Address",
+                verified: "Verified",
+                unverified: "Unverified",
+                labelEmergencyDialer: "Emergency Dialer",
+                labelEmergencyWhatsapp: "Emergency WhatsApp",
+                labelAddress: "Home / Office Address",
+                labelIssueDate: "Card Issue Date",
+                officialVerified: "DATA-AXE OFFICIAL VERIFIED",
+                btnCall: "Call",
+                btnWhatsapp: "WhatsApp",
+                btnLocation: "Location",
+                speedDialTitle: "Emergency Helpline Speed Dial",
+                labelRescue: "Rescue",
+                labelPolice: "Police",
+                labelMotorway: "Motorway",
+                poweredBy: "Powered By",
+                btnEditCard: "Edit Card",
+                btnPrivacy: "Privacy Policy",
+                btnBenefits: "Card Benefits",
+                loginModalTitle: "Card PIN Access",
+                loginSubtitle: (s) => `Enter the 4-digit PIN to edit card (${s})`,
+                btnLogin: "Login",
+                loginErrorText: (rem) => `Wrong PIN! ${rem} attempt(s) left before cooldown.`,
+                cooldownText: (sec) => `Too many wrong attempts. Try again in ${sec}s.`,
+                editModalTitle: "Update Record",
+                btnChangePhoto: "Change Photo",
+                lblCompany: "Company / School / College Name",
+                phCompany: "e.g. Data-Axe Solutions",
+                lblSerial: "Pinned Serial Number (Locked)",
+                lblIssueDate: "Pinned Issue Date (Locked)",
+                lblPin: "Card PIN (4 Digits - Unique Per Card)",
+                lblFullName: "Full Name",
+                phFullName: "Full Name",
+                lblBlood: "Blood Group",
+                lblEmergencyDialer: "Emergency Dialer",
+                lblWhatsapp: "Emergency WhatsApp",
+                lblRelation: "Family Relation",
+                phRelation: "e.g. Father, Brother...",
+                lblAddress: "Home / Office Address",
+                phAddress: "Street, City...",
+                btnSaveChanges: "Save Changes",
+                cropModalTitle: "Adjust & Crop Face",
+                cropHint: "Drag or zoom the photo to fit the face inside the frame",
+                lblZoom: "Zoom:",
+                btnCancel: "Cancel",
+                btnCropApply: "Crop & Save",
+                benefitsModalTitle: "Card Benefits & Uses",
+                benefitsListTitle: "Emergency QR - 10 Major Uses",
+                benefitsSummaryTitle: "Purposes & Key Benefits",
+                benefitsSummaryHtml: `<strong>Accidents & Rescue:</strong> Enables instant rescue team contact with loved ones.<br><strong>Speed Helpline:</strong> One-click calling to 1122, 15, and 130.<br><strong>Blood Group:</strong> Crucial medical info available immediately.<br><strong>Live Location:</strong> Instant Google Maps link sharing via WhatsApp.`,
+                benefitsItems: [
+                    ["Children & Students:", "Useful if a child gets lost or faces any trouble outside."],
+                    ["Every Citizen / Commuters:", "Essential during bike/car accidents, sudden unconsciousness, or heart attacks."],
+                    ["Senior Citizens:", "Specially helpful for elderly people with memory loss (dementia)."],
+                    ["Buses & Transport:", "Vital during road emergencies for quick family notification."],
+                    ["Travel Bags & Vehicles:", "Card or sticker on travel bags ensures instant identification and rescue contact."],
+                    ["Industrial & Factory Workers:", "Quick identification and immediate blood group access during workplace accidents."],
+                    ["Delivery Riders & Drivers:", "Crucial for food/courier riders constantly on roads facing traffic hazards."],
+                    ["Gym & Fitness Members:", "Instant medical alert for athletes experiencing sudden exhaustion or cardiac stress."],
+                    ["Corporate Field Staff:", "Professional digital ID solution for employees visiting client sites or traveling."],
+                    ["Patients with Chronic Illnesses:", "Immediate display of emergency contacts for patients with severe medical conditions."]
+                ],
+                privacyModalTitle: "Privacy Policy & Security",
+                privacyHeading: "Data Protection Pledge",
+                privacyBodyHtml: `At Data-Axe, your personal safety and data privacy are our highest priorities. We strictly enforce a <strong>No Data Sell</strong> and <strong>No Data Transfer</strong> policy. Your emergency contact details, blood group, address, and profile information will never be shared, leased, or sold to any external entities.`,
+                contactHeading: "For More Info:",
+                alertNoLocation: "Could not get location. Please turn on GPS.",
+                alertNoGeoSupport: "Your browser does not support location services."
+            },
+            ur: {
+                topBrand: "ڈیٹا ایکس کارڈ",
+                verifyingMsg: "براہ کرم انتظار کریں، تصدیق ہو رہی ہے...",
+                memberLabel: "ملازم / ممبر",
+                emergencyProfile: "ایمرجنسی پروفائل",
+                defaultCompany: "کمپنی کا نام",
+                defaultName: "پورا نام",
+                defaultAddress: "پتہ درج کریں",
+                verified: "تصدیق شدہ",
+                unverified: "غیر تصدیق شدہ",
+                labelEmergencyDialer: "ایمرجنسی ڈائلر نمبر",
+                labelEmergencyWhatsapp: "ایمرجنسی واٹس ایپ",
+                labelAddress: "گھر / دفتر کا پتہ",
+                labelIssueDate: "کارڈ جاری ہونے کی تاریخ",
+                officialVerified: "ڈیٹا ایکس کی جانب سے تصدیق شدہ",
+                btnCall: "کال کریں",
+                btnWhatsapp: "واٹس ایپ",
+                btnLocation: "لوکیشن",
+                speedDialTitle: "ایمرجنسی ہیلپ لائن فوری ڈائل",
+                labelRescue: "ریسکیو",
+                labelPolice: "پولیس",
+                labelMotorway: "موٹروے",
+                poweredBy: "پیشکش از",
+                btnEditCard: "کارڈ ترمیم",
+                btnPrivacy: "پرائیویسی پالیسی",
+                btnBenefits: "کارڈ کے فوائد",
+                loginModalTitle: "Card PIN Access",
+                loginSubtitle: (s) => `کارڈ (${s}) میں ترمیم کے لیے 4 ہندسوں کا پن درج کریں`,
+                btnLogin: "لاگ ان",
+                loginErrorText: (rem) => `غلط پن! لاک ہونے سے پہلے ${rem} کوشش باقی ہیں۔`,
+                cooldownText: (sec) => `بہت زیادہ غلط کوششیں۔ ${sec} سیکنڈ بعد دوبارہ کوشش کریں۔`,
+                editModalTitle: "ریکارڈ اپ ڈیٹ کریں",
+                btnChangePhoto: "تصویر تبدیل کریں",
+                lblCompany: "کمپنی / اسکول / کالج کا نام",
+                phCompany: "مثلاً ڈیٹا ایکس سلوشنز",
+                lblSerial: "پن شدہ سیریل نمبر (لاک)",
+                lblIssueDate: "پن شدہ اجراء کی تاریخ (لاک)",
+                lblPin: "کارڈ پن (4 ہندسے - ہر کارڈ کے لیے الگ)",
+                lblFullName: "پورا نام",
+                phFullName: "پورا نام درج کریں",
+                lblBlood: "بلڈ گروپ",
+                lblEmergencyDialer: "ایمرجنسی ڈائلر نمبر",
+                lblWhatsapp: "ایمرجنسی واٹس ایپ نمبر",
+                lblRelation: "خاندانی رشتہ",
+                phRelation: "مثلاً والد، بھائی...",
+                lblAddress: "گھر / دفتر کا پتہ",
+                phAddress: "گلی، محلہ، شہر...",
+                btnSaveChanges: "تبدیلیاں محفوظ کریں",
+                cropModalTitle: "چہرہ سیٹ اور کراپ کریں",
+                cropHint: "تصویر کو کھینچ کر یا زوم کر کے چہرہ فریم میں سیٹ کریں",
+                lblZoom: "زوم:",
+                btnCancel: "منسوخ",
+                btnCropApply: "کراپ اور محفوظ",
+                benefitsModalTitle: "کارڈ کے فوائد اور استعمال",
+                benefitsListTitle: "ایمرجنسی کیو آر کے 10 بڑے استعمال",
+                benefitsSummaryTitle: "مقاصد اور اہم فوائد",
+                benefitsSummaryHtml: `<strong>ایکسیڈنٹ یا ایمرجنسی:</strong> ریسکیو ٹیم یا کوئی بھی فرد کارڈ سے پیاروں کو فوراً مطلع کر سکتا ہے۔<br><strong>فوری ہیلپ لائن:</strong> ایک کلک پر ریسکیو 1122، پولیس 15، اور موٹروے 130 کو کال۔<br><strong>بلڈ گروپ:</strong> خون کی فوری ضرورت پر جان بچانے میں مددگار۔<br><strong>لائیو لوکیشن:</strong> گوگل میپ کا نقشہ فوری واٹس ایپ پر ارسال۔`,
+                benefitsItems: [
+                    ["بچوں اور اسٹوڈنٹس کے لیے:", "اگر بچہ اسکول یا باہر کہیں گم ہو جائے یا کوئی مسئلہ بن جائے تو فوری مددگار۔"],
+                    ["عام شہریوں اور مسافروں کے لیے:", "سفر کے دوران ایکسیڈنٹ، بے ہوشی یا دل کا دورہ پڑنے پر انتہائی ضروری۔"],
+                    ["بزرگوں کے لیے:", "جن بزرگوں کی یادداشت کمزور ہوتی ہے اور وہ راستہ بھول جاتے ہیں ان کے لیے بہترین سہارا۔"],
+                    ["بسوں اور ٹرانسپورٹ کے لیے:", "سڑک پر ہنگامی یا حادثاتی صورتحال میں اہل خانہ سے فوری رابطے کے لیے۔"],
+                    ["ٹریول بیگز اور گاڑیوں کے لیے:", "بیگز، پرس یا گاڑیوں پر کارڈ یا اسٹیکر ہونے سے فوری شناخت ممکن ہوتی ہے۔"],
+                    ["فیکٹری اور انڈسٹری ورکرز:", "کام کے دوران حادثے کی صورت میں فوری شناخت اور بلڈ گروپ کی دستیابی۔"],
+                    ["ڈیلیوری رائیڈرز اور ڈرائیورز:", "سارا دن سڑکوں پر رہنے والے رائیڈرز اور ڈرائیورز کے لیے حفاظتی ڈھال۔"],
+                    ["جیم اور فٹنس ممبرز:", "ورزش کے دوران سانس کی تنگی یا دل کے دباؤ پر فوری طبی امداد کی سہولت۔"],
+                    ["کارپوریٹ فیلڈ اسٹاف:", "دوسرے شہروں یا فیلڈ وزٹ پر جانے والے ملازمین کے لیے پروفیشنل ڈیجیٹل شناخت۔"],
+                    ["دائمی مریضوں کے لیے:", "دائمی بیماریوں میں مبتلا افراد کے لیے ہنگامی حالات میں گھر والوں تک تیز ترین رسائی۔"]
+                ],
+                privacyModalTitle: "پرائیویسی پالیسی اور سیکیورٹی",
+                privacyHeading: "ڈیٹا رازداری کی ضمانت",
+                privacyBodyHtml: `ڈیٹا ایکس پر آپ کی ذاتی حفاظت اور ڈیٹا پرائیویسی ہماری اولین ترجیح ہے۔ ہم <strong>ڈیٹا فروخت نہ کرنے</strong> اور <strong>ڈیٹا منتقل نہ کرنے</strong> کی سخت پالیسی پر عمل پیرا ہیں۔ آپ کا بلڈ گروپ، پتہ اور ہنگامی رابطہ نمبرز کبھی کسی تیسری پارٹی کو نہیں دیے یا بیچے جاتے۔`,
+                contactHeading: "مزید معلومات کے لیے:",
+                alertNoLocation: "لوکیشن حاصل نہیں ہو سکی۔ براہ کرم GPS آن کریں۔",
+                alertNoGeoSupport: "آپ کا براؤزر لوکیشن سروس سپورٹ نہیں کرتا۔"
+            }
+        };
+
+        let currentLang = localStorage.getItem('cardLang') || 'en';
+        let activeSerial = "";
+        let unlockedSerial = "";
+        let verifyTimerId = null;
+        let cooldownIntervalId = null;
+        let tempCroppedPhoto = '';
+
+        function getFormattedTodayDate() {
+            const d = new Date();
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}-${month}-${year}`;
+        }
+
+        function generateUniqueSerial() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            const randomBytes = new Uint8Array(8);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(randomBytes);
+            } else {
+                for (let i = 0; i < 8; i++) randomBytes[i] = Math.floor(Math.random() * 256);
+            }
+            let p1 = '', p2 = '';
+            for (let i = 0; i < 4; i++) p1 += chars[randomBytes[i] % chars.length];
+            for (let i = 4; i < 8; i++) p2 += chars[randomBytes[i] % chars.length];
+            return `DAX-${p1}-${p2}-BS`;
+        }
+
+        function resolveInitialSerial() {
+            const params = new URLSearchParams(window.location.search);
+            const urlSerial = (params.get('serial') || params.get('id') || '').trim().toUpperCase();
+            if (urlSerial) return urlSerial;
+
+            const lastSerial = localStorage.getItem('lastActiveCardSerial');
+            if (lastSerial) return lastSerial;
+
+            const freshSerial = generateUniqueSerial();
+            localStorage.setItem('lastActiveCardSerial', freshSerial);
+            return freshSerial;
+        }
+
+        function encryptData(obj) {
+            try { return btoa(encodeURIComponent(JSON.stringify(obj))); } catch (e) { return null; }
+        }
+        function decryptData(str) {
+            try { return JSON.parse(decodeURIComponent(atob(str))); } catch (e) { return null; }
+        }
+
+        function storageKeyFor(serial) {
+            return `studentDataEncrypted_${(serial || activeSerial).trim().toUpperCase()}`;
+        }
+
+        function issueDateKeyFor(serial) {
+            return `cardIssueDate_${(serial || activeSerial).trim().toUpperCase()}`;
+        }
+
+        function securityKeyFor(serial) {
+            return `cardSecurity_${(serial || activeSerial).trim().toUpperCase()}`;
+        }
+
+        function getSecurityState(serial = activeSerial) {
+            try {
+                const raw = localStorage.getItem(securityKeyFor(serial));
+                return raw ? JSON.parse(raw) : { failedAttempts: 0, lockUntil: 0 };
+            } catch (e) {
+                return { failedAttempts: 0, lockUntil: 0 };
+            }
+        }
+
+        function setSecurityState(state, serial = activeSerial) {
+            localStorage.setItem(securityKeyFor(serial), JSON.stringify(state));
+        }
+
+        function getPinnedIssueDate(serial = activeSerial) {
+            const key = issueDateKeyFor(serial);
+            const saved = localStorage.getItem(key);
+            if (saved) return saved;
+
+            const data = getStoredStudentData(serial);
+            if (data && data.issueDate) {
+                localStorage.setItem(key, data.issueDate);
+                return data.issueDate;
+            }
+
+            const today = getFormattedTodayDate();
+            localStorage.setItem(key, today);
+            return today;
+        }
+
+        function getStoredStudentData(serial = activeSerial) {
+            const rawEncrypted = localStorage.getItem(storageKeyFor(serial));
+            if (rawEncrypted) {
+                const decrypted = decryptData(rawEncrypted);
+                if (decrypted) return decrypted;
+            }
+            return null;
+        }
+
+        async function persistStudentData(data) {
+            const serial = activeSerial;
+            data.serialNo = serial;
+            data.issueDate = data.issueDate || getPinnedIssueDate(serial);
+            localStorage.setItem('lastActiveCardSerial', serial);
+            localStorage.setItem(issueDateKeyFor(serial), data.issueDate);
+            localStorage.setItem(storageKeyFor(serial), encryptData(data));
+
+            if (!SUPABASE_CONFIG.enabled || !SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey || !serial) return;
+
+            try {
+                const photoUrl = await uploadCardPhotoToSupabase(serial, data.photo || "");
+                if (photoUrl && photoUrl !== data.photo) {
+                    data.photo = photoUrl;
+                    localStorage.setItem(storageKeyFor(serial), encryptData(data));
+                    renderCardData(data);
+                }
+
+                const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?on_conflict=serial_no`;
+                await fetch(endpoint, {
+                    method: "POST",
+                    headers: supabaseHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+                    body: JSON.stringify([mapCardToSupabaseRow(data, photoUrl)])
+                });
+            } catch (e) {}
+        }
+
+        async function hydrateFromServerIfEnabled(currentData) {
+            if (!SUPABASE_CONFIG.enabled || !SUPABASE_CONFIG.url || !SUPABASE_CONFIG.anonKey || !activeSerial) return;
+            try {
+                const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/${SUPABASE_CONFIG.table}?serial_no=eq.${encodeURIComponent(activeSerial)}&select=*`;
+                const res = await fetch(endpoint, {
+                    headers: supabaseHeaders()
+                });
+                if (!res.ok) return;
+                const rows = await res.json();
+                if (!Array.isArray(rows) || rows.length === 0) return;
+
+                const merged = mapSupabaseRowToCard(rows[0], currentData);
+                merged.serialNo = activeSerial;
+                merged.issueDate = merged.issueDate || getPinnedIssueDate(activeSerial);
+                localStorage.setItem(issueDateKeyFor(activeSerial), merged.issueDate);
+                localStorage.setItem(storageKeyFor(activeSerial), encryptData(merged));
+                renderCardData(merged);
+            } catch (e) {}
+        }
+
+        function applyEditInputsLanguage(lang) {
+            const isUr = lang === 'ur';
+            document.querySelectorAll('#editModal .lang-text-input').forEach(input => {
+                input.lang = isUr ? 'ur' : 'en';
+                input.dir = isUr ? 'rtl' : 'ltr';
+                input.style.direction = isUr ? 'rtl' : 'ltr';
+                input.style.textAlign = isUr ? 'right' : 'left';
+                input.setAttribute('inputmode', 'text');
+            });
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang === 'ur' ? 'ur' : 'en';
+            localStorage.setItem('cardLang', currentLang);
+            const t = I18N[currentLang];
+
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ur' ? 'rtl' : 'ltr';
+
+            document.getElementById('langEnBtn').classList.toggle('active', currentLang === 'en');
+            document.getElementById('langUrBtn').classList.toggle('active', currentLang === 'ur');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (typeof t[key] === 'string') el.innerText = t[key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (typeof t[key] === 'string') el.placeholder = t[key];
+            });
+
+            applyEditInputsLanguage(currentLang);
+
+            const benefitsContainer = document.getElementById('benefitsListContainer');
+            benefitsContainer.innerHTML = t.benefitsItems
+                .map(([title, desc]) => `<li><i class="fas fa-circle-check"></i><span><strong>${title}</strong> ${desc}</span></li>`)
+                .join('');
+            document.getElementById('benefitsSummaryText').innerHTML = t.benefitsSummaryHtml;
+            document.getElementById('privacyBodyText').innerHTML = t.privacyBodyHtml;
+
+            const data = getStoredStudentData(activeSerial);
+            if (data) renderCardData(data);
+        }
+
+        function getPinRegistry() {
+            try {
+                const raw = localStorage.getItem('cardPinsBySerial');
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) { return {}; }
+        }
+
+        function getPinForSerial(serial) {
+            const normalized = (serial || activeSerial).trim().toUpperCase();
+            const pins = getPinRegistry();
+            if (normalized && pins[normalized]) return String(pins[normalized]);
+            const data = getStoredStudentData(normalized);
+            if (data && data.pin) return String(data.pin);
+            return DEFAULT_CARD_PIN;
+        }
+
+        function setPinForSerial(serial, pin) {
+            const normalized = (serial || activeSerial).trim().toUpperCase();
+            const cleanPin = (pin || '').replace(/[^0-9]/g, '').slice(0, 4);
+            if (!normalized || cleanPin.length !== 4) return false;
+            const pins = getPinRegistry();
+            pins[normalized] = cleanPin;
+            localStorage.setItem('cardPinsBySerial', JSON.stringify(pins));
+            return true;
+        }
+
+        function updateBadgeUI(isVerified) {
+            const t = I18N[currentLang];
+            const badge = document.getElementById('verifyBadge');
+            const badgeText = document.getElementById('badgeText');
+            if (isVerified) {
+                badge.className = 'verify-badge on';
+                badgeText.innerText = t.verified;
+            } else {
+                badge.className = 'verify-badge off';
+                badgeText.innerText = t.unverified;
+            }
+        }
+
+        function renderCardData(data) {
+            const t = I18N[currentLang];
+            document.querySelector('[data-field="companyName"]').innerText = data.companyName || t.defaultCompany;
+            document.querySelector('[data-field="serialNo"]').innerText = data.serialNo || activeSerial;
+            document.querySelector('[data-field="studentName"]').innerText = data.studentName || t.defaultName;
+            document.querySelector('[data-field="bloodGroup"]').innerText = data.bloodGroup || 'O+';
+            document.querySelector('[data-field="emergencyDialer"]').innerText = data.emergencyDialer || '0000-0000000';
+            document.querySelector('[data-field="emergencyDialerRelation"]').innerText = data.emergencyDialerRelation ? `(${data.emergencyDialerRelation})` : '';
+            document.querySelector('[data-field="whatsappNo"]').innerText = data.whatsappNo || '0000-0000000';
+            document.querySelector('[data-field="whatsappRelation"]').innerText = data.whatsappRelation ? `(${data.whatsappRelation})` : '';
+            document.querySelector('[data-field="schoolAddress"]').innerText = data.schoolAddress || t.defaultAddress;
+            document.querySelector('[data-field="issueDate"]').innerText = data.issueDate || getPinnedIssueDate(activeSerial);
+
+            const avatarImg = document.getElementById('avatarImg');
+            const avatarIcon = document.getElementById('avatarIcon');
+            if (data.photo) {
+                avatarImg.src = data.photo;
+                avatarImg.style.display = 'block';
+                avatarIcon.style.display = 'none';
+            } else {
+                avatarImg.style.display = 'none';
+                avatarIcon.style.display = 'block';
+            }
+
+            updateBadgeUI(Boolean(data.isVerified));
+        }
+
+        function loadData() {
+            activeSerial = resolveInitialSerial();
+
+            let data = getStoredStudentData(activeSerial);
+            const pinnedIssueDate = getPinnedIssueDate(activeSerial);
+
+            if (!data) {
+                data = {
+                    companyName: '',
+                    serialNo: activeSerial,
+                    issueDate: pinnedIssueDate,
+                    pin: DEFAULT_CARD_PIN,
+                    studentName: '',
+                    bloodGroup: 'O+',
+                    emergencyDialer: '',
+                    emergencyDialerRelation: '',
+                    whatsappNo: '',
+                    whatsappRelation: '',
+                    schoolAddress: '',
+                    photo: '',
+                    isVerified: false
+                };
+                setPinForSerial(activeSerial, DEFAULT_CARD_PIN);
+                localStorage.setItem(storageKeyFor(activeSerial), encryptData(data));
+            } else if (!data.issueDate) {
+                data.issueDate = pinnedIssueDate;
+                localStorage.setItem(storageKeyFor(activeSerial), encryptData(data));
+            }
+
+            setLanguage(currentLang);
+            hydrateFromServerIfEnabled(data);
+        }
+
+        function refreshCooldownUI() {
+            const t = I18N[currentLang];
+            const state = getSecurityState(activeSerial);
+            const now = Date.now();
+            const remainingSec = Math.ceil((state.lockUntil - now) / 1000);
+            const banner = document.getElementById('cooldownBanner');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            const input = document.getElementById('adminPass');
+
+            if (remainingSec > 0) {
+                banner.style.display = 'block';
+                banner.innerText = t.cooldownText(remainingSec);
+                submitBtn.disabled = true;
+                input.disabled = true;
+                return true;
+            }
+
+            banner.style.display = 'none';
+            submitBtn.disabled = false;
+            input.disabled = false;
+            if (cooldownIntervalId) {
+                clearInterval(cooldownIntervalId);
+                cooldownIntervalId = null;
+            }
+            return false;
+        }
+
+        function startCooldownTicker() {
+            if (cooldownIntervalId) clearInterval(cooldownIntervalId);
+            refreshCooldownUI();
+            cooldownIntervalId = setInterval(() => {
+                if (!refreshCooldownUI()) {
+                    const state = getSecurityState(activeSerial);
+                    state.failedAttempts = 0;
+                    state.lockUntil = 0;
+                    setSecurityState(state, activeSerial);
+                }
+            }, 1000);
+        }
+
+        function handleAdmin() {
+            const t = I18N[currentLang];
+            if (unlockedSerial === activeSerial) {
+                openEditModal();
+            } else {
+                document.getElementById('loginSubtitle').innerText = t.loginSubtitle(activeSerial);
+                document.getElementById('loginModal').classList.add('active');
+                document.getElementById('adminPass').value = '';
+                document.getElementById('loginError').style.display = 'none';
+                startCooldownTicker();
+            }
+        }
+
+        function verifyAdmin() {
+            if (refreshCooldownUI()) return;
+            const t = I18N[currentLang];
+            const enteredPin = document.getElementById('adminPass').value.trim();
+            const expectedPin = getPinForSerial(activeSerial);
+            const state = getSecurityState(activeSerial);
+
+            if (enteredPin === expectedPin) {
+                state.failedAttempts = 0;
+                state.lockUntil = 0;
+                setSecurityState(state, activeSerial);
+                unlockedSerial = activeSerial;
+                document.getElementById('loginModal').classList.remove('active');
+                openEditModal();
+            } else {
+                state.failedAttempts = (state.failedAttempts || 0) + 1;
+                if (state.failedAttempts >= MAX_PIN_ATTEMPTS) {
+                    state.lockUntil = Date.now() + (COOLDOWN_SECONDS * 1000);
+                    setSecurityState(state, activeSerial);
+                    document.getElementById('loginError').style.display = 'none';
+                    startCooldownTicker();
+                } else {
+                    setSecurityState(state, activeSerial);
+                    const errEl = document.getElementById('loginError');
+                    errEl.innerText = t.loginErrorText(MAX_PIN_ATTEMPTS - state.failedAttempts);
+                    errEl.style.display = 'block';
+                }
+            }
+        }
+
+        function openEditModal() {
+            const data = getStoredStudentData(activeSerial) || {};
+            const pinnedIssueDate = data.issueDate || getPinnedIssueDate(activeSerial);
+            tempCroppedPhoto = '';
+            document.getElementById('inputCompanyName').value = data.companyName || '';
+            const serialInput = document.getElementById('inputSerialNo');
+            serialInput.value = activeSerial;
+            serialInput.readOnly = true;
+
+            const issueDateInput = document.getElementById('inputIssueDate');
+            issueDateInput.value = pinnedIssueDate;
+            issueDateInput.readOnly = true;
+
+            document.getElementById('inputCardPin').value = getPinForSerial(activeSerial);
+            document.getElementById('inputStudentName').value = data.studentName || '';
+            document.getElementById('inputBloodGroup').value = data.bloodGroup || '';
+            document.getElementById('inputEmergencyDialer').value = data.emergencyDialer || '';
+            document.getElementById('inputEmergencyDialerRelation').value = data.emergencyDialerRelation || '';
+            document.getElementById('inputWhatsappNo').value = data.whatsappNo || '';
+            document.getElementById('inputWhatsappRelation').value = data.whatsappRelation || '';
+            document.getElementById('inputSchoolAddress').value = data.schoolAddress || '';
+
+            applyEditInputsLanguage(currentLang);
+
+            const preview = document.getElementById('imgPreview');
+            const placeholder = document.getElementById('previewPlaceholder');
+            if (data.photo) {
+                preview.src = data.photo;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+            } else {
+                preview.style.display = 'none';
+                placeholder.style.display = 'block';
+            }
+
+            document.getElementById('editModal').classList.add('active');
+        }
+
+        function openBenefitsModal() {
+            document.getElementById('benefitsModal').classList.add('active');
+        }
+        function openPrivacyModal() {
+            document.getElementById('privacyModal').classList.add('active');
+        }
+
+        function closeModals() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('editModal').classList.remove('active');
+            document.getElementById('benefitsModal').classList.remove('active');
+            document.getElementById('privacyModal').classList.remove('active');
+        }
+
+        function closeCropModal() {
+            document.getElementById('cropModal').classList.remove('active');
+        }
+
+        // --- Interactive Cropper Engine (Offline) ---
+        let cropImgElem = document.getElementById('cropImage');
+        let cropViewport = document.getElementById('cropViewport');
+        let zoomRange = document.getElementById('zoomRange');
+        let currentScale = 1, imgX = 0, imgY = 0, isDragging = false, startX = 0, startY = 0;
+        let originalImgObj = new Image();
+
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                originalImgObj.onload = function() {
+                    cropImgElem.src = originalImgObj.src;
+                    currentScale = 1;
+                    zoomRange.value = 1;
+                    const vpWidth = 210, vpHeight = 260;
+                    let initWidth = vpWidth;
+                    let initHeight = (originalImgObj.height / originalImgObj.width) * vpWidth;
+                    if (initHeight < vpHeight) {
+                        initHeight = vpHeight;
+                        initWidth = (originalImgObj.width / originalImgObj.height) * vpHeight;
+                    }
+                    cropImgElem.style.width = initWidth + 'px';
+                    cropImgElem.style.height = initHeight + 'px';
+                    imgX = (vpWidth - initWidth) / 2;
+                    imgY = (vpHeight - initHeight) / 2;
+                    updateCropTransform();
+                    document.getElementById('cropModal').classList.add('active');
+                };
+                originalImgObj.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function updateCropTransform() {
+            cropImgElem.style.transform = `translate(${imgX}px, ${imgY}px) scale(${currentScale})`;
+        }
+
+        zoomRange.addEventListener('input', function() {
+            currentScale = parseFloat(this.value);
+            updateCropTransform();
+        });
+
+        cropViewport.addEventListener('mousedown', startDrag);
+        cropViewport.addEventListener('touchstart', startDrag, { passive: true });
+        window.addEventListener('mousemove', onDrag);
+        window.addEventListener('touchmove', onDrag, { passive: true });
+        window.addEventListener('mouseup', endDrag);
+        window.addEventListener('touchend', endDrag);
+
+        function startDrag(e) {
+            isDragging = true;
+            const pt = e.touches ? e.touches[0] : e;
+            startX = pt.clientX - imgX;
+            startY = pt.clientY - imgY;
+        }
+        function onDrag(e) {
+            if (!isDragging) return;
+            const pt = e.touches ? e.touches[0] : e;
+            imgX = pt.clientX - startX;
+            imgY = pt.clientY - startY;
+            updateCropTransform();
+        }
+        function endDrag() { isDragging = false; }
+
+        function applyCrop() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 300;
+            canvas.height = 400;
+
+            const vpRect = cropViewport.getBoundingClientRect();
+            const imgRect = cropImgElem.getBoundingClientRect();
+            const scaleX = originalImgObj.naturalWidth / imgRect.width;
+            const scaleY = originalImgObj.naturalHeight / imgRect.height;
+
+            ctx.drawImage(
+                originalImgObj,
+                (vpRect.left - imgRect.left) * scaleX,
+                (vpRect.top - imgRect.top) * scaleY,
+                vpRect.width * scaleX,
+                vpRect.height * scaleY,
+                0, 0, 300, 400
+            );
+            const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            tempCroppedPhoto = croppedDataUrl;
+            document.getElementById('imgPreview').src = croppedDataUrl;
+            document.getElementById('imgPreview').style.display = 'block';
+            document.getElementById('previewPlaceholder').style.display = 'none';
+            closeCropModal();
+        }
+
+        function saveData() {
+            const nameVal = document.getElementById('inputStudentName').value.trim();
+            const companyVal = document.getElementById('inputCompanyName').value.trim();
+            const rawPinInput = document.getElementById('inputCardPin').value.replace(/[^0-9]/g, '');
+            const currentData = getStoredStudentData(activeSerial) || {};
+
+            const pinnedSerial = activeSerial;
+            const pinnedIssueDate = currentData.issueDate || getPinnedIssueDate(pinnedSerial);
+            const cardPin = rawPinInput.length === 4 ? rawPinInput : getPinForSerial(pinnedSerial);
+            const isFilled = (nameVal !== '' && companyVal !== '');
+
+            setPinForSerial(pinnedSerial, cardPin);
+            unlockedSerial = pinnedSerial;
+
+            const data = {
+                companyName: companyVal,
+                serialNo: pinnedSerial,
+                issueDate: pinnedIssueDate,
+                pin: cardPin,
+                studentName: nameVal,
+                bloodGroup: document.getElementById('inputBloodGroup').value.trim() || 'O+',
+                emergencyDialer: document.getElementById('inputEmergencyDialer').value.trim(),
+                emergencyDialerRelation: document.getElementById('inputEmergencyDialerRelation').value.trim(),
+                whatsappNo: document.getElementById('inputWhatsappNo').value.trim(),
+                whatsappRelation: document.getElementById('inputWhatsappRelation').value.trim(),
+                schoolAddress: document.getElementById('inputSchoolAddress').value.trim(),
+                photo: tempCroppedPhoto || (currentData.photo || ''),
+                isVerified: false
+            };
+
+            tempCroppedPhoto = '';
+            persistStudentData(data);
+            renderCardData(data);
+            closeModals();
+
+            if (verifyTimerId) clearTimeout(verifyTimerId);
+            if (isFilled) {
+                const banner = document.getElementById('verifyingBanner');
+                banner.style.display = 'block';
+                updateBadgeUI(false);
+
+                verifyTimerId = setTimeout(() => {
+                    banner.style.display = 'none';
+                    const latestData = getStoredStudentData(pinnedSerial) || data;
+                    latestData.isVerified = true;
+                    persistStudentData(latestData);
+                    updateBadgeUI(true);
+                }, 4000);
+            } else {
+                updateBadgeUI(false);
+            }
+        }
+
+        function makeCall() {
+            const data = getStoredStudentData(activeSerial) || {};
+            const phone = (data.emergencyDialer || '').replace(/[^0-9+]/g, '');
+            if (!phone) return;
+            window.location.href = `tel:${phone}`;
+        }
+
+        function sendWhatsApp() {
+            const data = getStoredStudentData(activeSerial) || {};
+            const phone = (data.whatsappNo || '').replace(/[^0-9]/g, '');
+            if (!phone) return;
+            window.open(`https://wa.me/${phone}`, '_blank');
+        }
+
+        function sendLocation() {
+            const t = I18N[currentLang];
+            const data = getStoredStudentData(activeSerial) || {};
+            const phone = (data.whatsappNo || '').replace(/[^0-9]/g, '');
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const mapsLink = `https://maps.google.com/?q=${position.coords.latitude},${position.coords.longitude}`;
+                    const message = `Emergency! Serial: ${data.serialNo || activeSerial} | Current Location: ${mapsLink}`;
+                    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+                }, () => alert(t.alertNoLocation));
+            } else {
+                alert(t.alertNoGeoSupport);
+            }
+        }
+
+        loadData();
+
+        // Inline PWA Support
+        (function initPWA() {
+            const manifestData = {
+                name: "Data-Axe Emergency Card",
+                short_name: "EmergencyCard",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#0f172a",
+                theme_color: "#0f172a"
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+            const linkElem = document.createElement('link');
+            linkElem.rel = 'manifest';
+            linkElem.href = URL.createObjectURL(manifestBlob);
+            document.head.appendChild(linkElem);
+
+            if ('serviceWorker' in navigator) {
+                const swCode = `
+                    const CACHE_NAME = 'data-axe-card-v24';
+                    self.addEventListener('install', (e) => {
+                        e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope]).catch(() => {})));
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+                        self.clients.claim();
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(
+                            caches.match(e.request).then((cached) => {
+                                const net = fetch(e.request).then((res) => {
+                                    if (res && res.status === 200 && res.type === 'basic') {
+                                        const clone = res.clone();
+                                        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+                                    }
+                                    return res;
+                                }).catch(() => cached);
+                                return cached || net;
+                            })
+                        );
+                    });
+                `;
+                navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }))).catch(() => {});
+            }
+        })();
+    </script>
+</body>
+</html>
